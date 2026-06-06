@@ -1,0 +1,8 @@
+plugins:
+  - rubocop-performance
+
+AllCops:
+  NewCops: enable
+
+Style/FrozenStringLiteralComment:
+  EnforcedStyle: never
