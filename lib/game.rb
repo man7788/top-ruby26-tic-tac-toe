@@ -1,14 +1,14 @@
-require_relative 'game/grid/grid'
+require_relative 'game/grid'
 require_relative 'game/checker'
 
 class Game
-  attr_accessor :grid, :players, :turn, :result, :count
+  include Checker
 
-  def initialize
-    @grid = Grid.new
-    @players = { 'circle' => 'cross', 'cross' => 'circle' }
-    @turn = 'cross'
-    @result = ''
+  attr_accessor :grid, :players, :player, :count
+
+  def initialize(grid = Grid.new)
+    @grid = grid
+    @player = 'cross'
     @count = 0
   end
 
@@ -16,31 +16,45 @@ class Game
     keep_going = true
 
     while keep_going
-      round
-      self.result = check_winner?(grid.grids)
-      keep_going = false if result || count == 9
+      play_next_round
+      p grid
+      keep_going = false if game_over?
     end
 
-    if result
-      puts "Winner: #{players[turn]}"
-    else
-      puts 'Draw'
+    display_result
+  end
+
+  def play_next_round
+    keep_going = true
+
+    while keep_going
+      puts "Player #{player}:"
+
+      input = gets.chomp.to_i
+      keep_going = false if grid.mark(input, player)
     end
+
+    self.player = turn_player
+    self.count += 1
+  end
+
+  def turn_player
+    player == 'cross' ? 'circle' : 'cross'
+  end
+
+  def game_over?
+    return true if check_winner?(grid.grids) || count == 9
+
+    false
   end
 
   private
 
-  def round
-    keep_going = true
-
-    while keep_going
-      puts "Player #{turn}:"
-
-      input = gets.chomp.to_i
-      keep_going = false if grid.mark(input, turn)
+  def display_result
+    if count == 9
+      puts 'Draw'
+    else
+      puts "Winner: #{turn_player}"
     end
-
-    self.turn = players[turn]
-    self.count += 1
   end
 end
